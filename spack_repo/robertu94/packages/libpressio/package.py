@@ -240,6 +240,7 @@ class Libpressio(CMakePackage, CudaPackage):
     variant("faz", default=False, description="build support for the FAZ compressor", when="@1.0.4:")
     variant("szp", default=False, description="build support for the SZp compressor", when="@1.0.4:")
     variant("lscomp", default=False, description="build support for the lsCOMP compressor", when="@1.0.4:")
+    variant("fsz", default=False, description="build support for the fsz compressor", when="@1.0.6:")
 
     # cufile was only added to the .run file installer for cuda in 11.7.1
     # dispite being in the APT/RPM packages for much longer
@@ -248,6 +249,8 @@ class Libpressio(CMakePackage, CudaPackage):
     depends_on("cuda@11.7.1:", when="+cuda")
 
     depends_on("boost", when="@:0.51.0+boost")
+
+    depends_on("llvm-openmp", type=("build", "link"), when="+openmp %apple-clang")
 
     depends_on("libstdcompat+boost", when="+boost")
     depends_on("libstdcompat@0.0.16:", when="@0.93.0:")
@@ -263,7 +266,7 @@ class Libpressio(CMakePackage, CudaPackage):
     depends_on("c-blosc", when="+blosc")
     depends_on("c-blosc2", when="+blosc2")
     depends_on("fpzip", when="+fpzip")
-    depends_on("hdf5", when="+hdf5")
+    depends_on("hdf5@1.10:", when="+hdf5")
     # this might seem excessive, but if HDF5 is external and parallel
     # we might not get the MPI compiler flags we need, so depend on this
     # explicitly
@@ -271,7 +274,7 @@ class Libpressio(CMakePackage, CudaPackage):
     depends_on("imagemagick", when="+magick")
     depends_on("mgard", when="+mgard")
     depends_on("python@3:", when="+python", type=("build", "link", "run"))
-    depends_on("py-numpy", when="+python", type=("build", "link", "run"))
+    depends_on("py-numpy", when="+python", type=("build", "link", "run", "test"))
     depends_on("dlpack@1.0:", when="@1.0.6:+python", type=("build", "link", "run"))
     depends_on("swig@3.12:", when="+python", type="build")
     depends_on("sz@2.1.8.1:", when="@0.55.2:+sz")
@@ -281,7 +284,8 @@ class Libpressio(CMakePackage, CudaPackage):
     depends_on("zfp", when="+zfp")
     depends_on("petsc", when="+petsc")
     depends_on("mpi@2:", when="+mpi")
-    depends_on("lua-sol2@:3.3.0", when="+lua")
+    depends_on("lua-sol2@3.4.0:", when="@1.0.6: +lua")
+    depends_on("lua-sol2@:3.3.0", when="@:1.0.5 +lua")
     depends_on("libdistributed@0.0.11:", when="+libdistributed")
     depends_on("libdistributed@0.4.0:", when="@0.85.0:+libdistributed")
     depends_on("pkgconfig", type="build")
@@ -290,7 +294,8 @@ class Libpressio(CMakePackage, CudaPackage):
     depends_on("bitgroomingz", when="+bitgrooming")
     depends_on("cmake@3.14:", type="build")
     depends_on("py-mpi4py", when="@0.54.0:+mpi+python", type=("build", "link", "run"))
-    depends_on("py-numcodecs@:0.13.0", when="@0.54.0:+python", type="run")
+    depends_on("py-numcodecs@0.16.6:", when="@0.54.0:1.0.6+python", type="run")
+    depends_on("py-numcodecs@:0.13.0", when="@0.54.0:1.0.5+python", type="run")
     depends_on("doxygen+graphviz", when="+docs", type="build")
     depends_on("graphviz+pangocairo", when="+docs", type="build")
     depends_on("curl", when="+remote")
@@ -308,6 +313,7 @@ class Libpressio(CMakePackage, CudaPackage):
     depends_on("lscomp@1.0.0:", when="+lscomp")
     depends_on("matio+shared@1.5.17:", when="+matio+shared")
     depends_on("llvm@17: +clang+link_llvm_dylib", when="+clang")
+    depends_on("fsz", when="+fsz")
     conflicts(
         "^ mgard@2022.11.18",
         when="@:0.88.3+mgard",
@@ -349,6 +355,8 @@ class Libpressio(CMakePackage, CudaPackage):
     depends_on("faz", when="+faz")
 
     depends_on("szp", when="+szp")
+
+    depends_on("googletest", type="test")
 
     extends("python", when="+python")
 
@@ -414,6 +422,7 @@ class Libpressio(CMakePackage, CudaPackage):
             self.define_from_variant("LIBPRESSIO_HAS_LLVM", "llvm"),
             self.define_from_variant("LIBPRESSIO_HAS_GRIB", "grib"),
             self.define_from_variant("LIBPRESSIO_HAS_LSCOMP", "lscomp"),
+            self.define_from_variant("LIBPRESSIO_HAS_FSZ", "fsz"),
             self.define_from_variant("BUILD_DOCS", "docs"),
             self.define_from_variant("LIBPRESSIO_HAS_CUSZP", "cuszp"),
             self.define_from_variant("LIBPRESSIO_INSTALL_DOCS", "docs"),
