@@ -1,0 +1,10 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -77,6 +77,7 @@
+ endif()
+ 
+ if (MSZ_ENABLE_ZSTD)
++    target_compile_definitions(MSz PRIVATE MSZ_ENABLE_ZSTD=1)
+     find_package(zstd REQUIRED)
+     if(TARGET zstd::libzstd)
+         target_link_libraries(MSz PRIVATE zstd::libzstd)
