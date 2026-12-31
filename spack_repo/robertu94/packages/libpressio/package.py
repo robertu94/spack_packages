@@ -278,6 +278,13 @@ class Libpressio(CMakePackage, CudaPackage):
     depends_on("py-numpy", when="+python", type=("build", "link", "run", "test"))
     depends_on("dlpack@1.0:", when="@1.0.6:+python", type=("build", "link", "run"))
     depends_on("swig@3.12:", when="+python", type="build")
+    # Bundled numpy.i calls the two-argument SWIG_Python_AppendOutput API.
+    # SWIG 4.3 adds a required third argument; newer bindings remove numpy.i.
+    conflicts(
+        "^swig@4.3:",
+        when="@0.57.0:1.0.6+python",
+        msg="Legacy numpy.i Python bindings require SWIG older than 4.3",
+    )
     depends_on("sz@2.1.8.1:", when="@0.55.2:+sz")
     depends_on("sz@2.1.11.1:", when="@0.55.3:+sz")
     depends_on("sz@2.1.12:", when="@0.69.0:+sz")
