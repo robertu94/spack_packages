@@ -1,0 +1,37 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,6 +1,6 @@
+ cmake_minimum_required(VERSION 3.20)
+ 
+-project(MSz LANGUAGES CXX C VERSION 0.0.2)
++project(MSz LANGUAGES CXX C VERSION 0.0.3)
+ 
+ include(GNUInstallDirs)
+ 
+@@ -19,9 +19,6 @@
+ configure_file(src/internal/msz_config.h.in ${CMAKE_BINARY_DIR}/include/MSz_config.h)
+ target_compile_features(MSz PRIVATE cxx_std_17)
+ 
+-if(UNIX AND NOT APPLE)
+-    target_link_options(MSz PUBLIC "-static-libstdc++" "-static-libgcc")
+-endif()
+ 
+ target_include_directories(MSz PUBLIC
+     $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/include>   
+@@ -65,7 +62,6 @@
+     target_compile_definitions(MSz PRIVATE MSZ_ENABLE_CUDA=1)
+     target_link_libraries(MSz PRIVATE CUDA::cudart)
+     set_target_properties(MSz PROPERTIES CUDA_SEPARABLE_COMPILATION ON)
+-    set_target_properties(MSz PROPERTIES CUDA_ARCHITECTURES "native")
+ endif()
+ 
+ # OpenMP linkage
+@@ -113,7 +109,7 @@
+ include(CMakePackageConfigHelpers)
+ write_basic_package_version_file(
+     "${CMAKE_CURRENT_BINARY_DIR}/MSzConfigVersion.cmake"
+-    VERSION 0.2
++    VERSION ${PROJECT_VERSION}
+     COMPATIBILITY AnyNewerVersion
+ )
+ 

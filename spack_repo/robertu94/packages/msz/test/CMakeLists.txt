@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.19)
+project(msz_consumer LANGUAGES CXX)
+find_package(MSz CONFIG REQUIRED)
+add_executable(msz_smoke smoke.cpp)
+target_link_libraries(msz_smoke PRIVATE MSz::MSz)
+target_compile_features(msz_smoke PRIVATE cxx_std_17)
