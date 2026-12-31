@@ -3,7 +3,7 @@
 #
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 
-from spack_repo.builtin.build_systems.cmake import CMakePackage
+from spack_repo.builtin.build_systems.cmake import CMakeBuilder, CMakePackage
 from spack_repo.builtin.build_systems.cuda import CudaPackage
 from spack.package import *
 
@@ -19,6 +19,7 @@ class Msz(CMakePackage, CudaPackage):
 
     license("MIT", checked_by="robertu94")
 
+    # The standalone test compiles a consumer of the installed CMake target.
     test_requires_compiler = True
 
     version("main", branch="main")
@@ -53,7 +54,7 @@ class Msz(CMakePackage, CudaPackage):
             self.define("BUILD_PYTHON", False),
         ]
         if "+cuda" in self.spec:
-            args.append(self.define("CMAKE_CUDA_ARCHITECTURES", self.spec.variants["cuda_arch"].value))
+            args.append(CMakeBuilder.define_cuda_architectures(self))
         return args
 
     def test_round_trip(self):
