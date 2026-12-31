@@ -188,7 +188,9 @@ class Libpressio(CMakePackage, CudaPackage):
     variant("shared", description="build shared libaries", default=True)
     variant("llvm", description="add support for llvm", default=False)
     variant("cuszp", description="add support for cuszp", default=False)
-    variant("fzgpumodules", description="add support for fzgpumodules", default=False)
+    variant(
+        "fzgpumodules", description="add support for fzgpumodules", default=False, when="@1.0.7:"
+    )
     variant(
         "pybind", default=False, description="build support for pybind metrics", when="@0.96.0:"
     )
@@ -335,11 +337,16 @@ class Libpressio(CMakePackage, CudaPackage):
         when="@0.57.0:+remote",
         msg="JSON support required for remote after version 0.57.0",
     )
-    for cuda_compressor in ["cusz", "mgard", "zfp", "ndzip"]:
+    for cuda_compressor in ["cusz", "cuszp", "mgard", "zfp", "ndzip", "fzgpumodules"]:
         conflicts(
             f"~cuda+{cuda_compressor} ^ {cuda_compressor}+cuda",
             msg="compiling a CUDA compressor without a CUDA support makes no sense",
         )
+        for arch in CudaPackage.cuda_arch_values:
+            depends_on(
+                f"{cuda_compressor} cuda_arch={arch}",
+                when=f"+cuda+{cuda_compressor} cuda_arch={arch} ^{cuda_compressor}+cuda",
+            )
 
     conflicts("~cuda+python", when="@1.0.1", msg="there is a problem building python without cuda in this version")
     conflicts("~cuda", when="@1.0.0", msg="there is a problem building without cuda in this version")
@@ -358,14 +365,9 @@ class Libpressio(CMakePackage, CudaPackage):
     depends_on("cusz@0.14.0:", when="@1.0.0:+cusz")
 
     depends_on("cuszp@2.0.1:", when="+cuszp")
-    conflicts("~cuda", when="+fzgpumodules", msg="FZGPUModules requires CUDA")
-    conflicts("+fzgpumodules", when="@0:1.0.6",
-              msg="These releases do not include the FZGPUModules plugin")
     depends_on("fzgpumodules@2.0.1: +cuda", when="+fzgpumodules")
     depends_on("swig@4.2:", when="+fzgpumodules+python", type="build")
     depends_on("py-numcodecs@0.16:", when="+fzgpumodules+python", type="run")
-    for _arch in CudaPackage.cuda_arch_values:
-        depends_on(f"fzgpumodules cuda_arch={_arch}", when=f"+fzgpumodules cuda_arch={_arch}")
 
     depends_on("eccodes+shared", when="+grib+shared")
     depends_on("faz", when="+faz")
