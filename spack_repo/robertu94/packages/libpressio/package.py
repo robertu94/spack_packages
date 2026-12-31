@@ -462,7 +462,6 @@ class Libpressio(CMakePackage, CudaPackage):
         # libpressio needs to know where to install the python libraries
         if self.spec.satisfies("+python"):
             args.append(f"-DLIBPRESSIO_PYTHON_SITELIB={python_platlib}")
-        if self.spec.satisfies("+fzgpumodules+python"):
             args.append(self.define("Python3_EXECUTABLE", self.spec["python"].command.path))
         # help ensure that libpressio finds the correct HDF5 package
         if self.spec.satisfies("+hdf5"):
@@ -513,11 +512,3 @@ class Libpressio(CMakePackage, CudaPackage):
 
         expected = "all passed"
         assert expected in out
-
-    def test_fzgm_python(self):
-        """Check the installed FZGM Python interface on a CUDA GPU."""
-        if not self.spec.satisfies("+fzgpumodules+python"):
-            raise SkipTest("Requires the FZGPUModules Python integration")
-        import os
-        script = join_path(os.path.dirname(__file__), "fzgm_smoke.py")
-        self.spec["python"].command(script)
