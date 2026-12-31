@@ -20,9 +20,6 @@ class Libpressio(CMakePackage, CudaPackage):
     maintainers("robertu94")
 
     tests_require_compiler = True
-    # Reproducible FZGM integration snapshot while upstream support is under review.
-    version("develop-fzgm-support", git="https://github.com/skyler-ruiter/libpressio.git",
-            commit="6eae9065b796470128cce3e49cf7090c33aa90ed")
     version("master", branch="master")
     version("develop", branch="develop")
     version("1.0.6", sha256="689d7295dad7b12b64a7b2d6467fa0b3fe73203a64016d2c651cff19bb65b5ee")
@@ -299,7 +296,7 @@ class Libpressio(CMakePackage, CudaPackage):
     depends_on("cmake@3.14:", type="build")
     depends_on("py-mpi4py", when="@0.54.0:+mpi+python", type=("build", "link", "run"))
     depends_on("py-numcodecs@0.16.6:", when="@0.54.0:1.0.6+python", type="run")
-    depends_on("py-numcodecs@:0.13.0", when="@0.54.0:1.0.5+python~fzgpumodules", type="run")
+    depends_on("py-numcodecs@:0.13.0", when="@0.54.0:1.0.5+python", type="run")
     depends_on("doxygen+graphviz", when="+docs", type="build")
     depends_on("graphviz+pangocairo", when="+docs", type="build")
     depends_on("curl", when="+remote")
@@ -356,15 +353,10 @@ class Libpressio(CMakePackage, CudaPackage):
     depends_on("cuszp@2.0.1:", when="+cuszp")
     conflicts("~cuda", when="+fzgpumodules", msg="FZGPUModules requires CUDA")
     conflicts("+fzgpumodules", when="@0:1.0.6",
-              msg="Use the develop-fzgm-support integration snapshot")
-    conflicts("+fzgpumodules", when="@=master")
-    conflicts("+fzgpumodules", when="@=develop")
+              msg="These releases do not include the FZGPUModules plugin")
     depends_on("fzgpumodules@2.0.1: +cuda", when="+fzgpumodules")
-    depends_on("fzgpumodules@=2.0.1", when="@develop-fzgm-support +fzgpumodules")
     depends_on("swig@4.2:", when="+fzgpumodules+python", type="build")
     depends_on("py-numcodecs@0.16:", when="+fzgpumodules+python", type="run")
-    # SWIG's portable typemap macro supports both the two- and three-argument runtimes.
-    patch("fzgm-python3-swig.patch", when="@=develop-fzgm-support+fzgpumodules+python")
     for _arch in CudaPackage.cuda_arch_values:
         depends_on(f"fzgpumodules cuda_arch={_arch}", when=f"+fzgpumodules cuda_arch={_arch}")
 
