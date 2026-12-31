@@ -240,7 +240,7 @@ class Libpressio(CMakePackage, CudaPackage):
     variant("faz", default=False, description="build support for the FAZ compressor", when="@1.0.4:")
     variant("szp", default=False, description="build support for the SZp compressor", when="@1.0.4:")
     variant("lscomp", default=False, description="build support for the lsCOMP compressor", when="@1.0.4:")
-    variant("szgpu", default=False, description="build support for the SZ-GPU compressor", when="@1.0.6:")
+    variant("huang-sc26", default=False, description="build support for the SZ-GPU compressor", when="@1.0.6:")
 
     # cufile was only added to the .run file installer for cuda in 11.7.1
     # dispite being in the APT/RPM packages for much longer
@@ -313,10 +313,10 @@ class Libpressio(CMakePackage, CudaPackage):
     depends_on("lscomp@1.0.0:", when="+lscomp")
     depends_on("matio+shared@1.5.17:", when="+matio+shared")
     depends_on("llvm@17: +clang+link_llvm_dylib", when="+clang")
-    depends_on("szgpu@1.0.1:", when="+szgpu")
-    conflicts("~cuda", when="+szgpu", msg="SZ-GPU requires LibPressio CUDA domains")
+    depends_on("huang-sc26@1.0.1:", when="+huang-sc26")
+    conflicts("~cuda", when="+huang-sc26", msg="SZ-GPU requires LibPressio CUDA domains")
     for arch in CudaPackage.cuda_arch_values:
-        depends_on("szgpu cuda_arch=" + arch, when="+szgpu+cuda cuda_arch=" + arch)
+        depends_on("huang-sc26 cuda_arch=" + arch, when="+huang-sc26+cuda cuda_arch=" + arch)
     conflicts(
         "^ mgard@2022.11.18",
         when="@:0.88.3+mgard",
@@ -425,7 +425,7 @@ class Libpressio(CMakePackage, CudaPackage):
             self.define_from_variant("LIBPRESSIO_HAS_LLVM", "llvm"),
             self.define_from_variant("LIBPRESSIO_HAS_GRIB", "grib"),
             self.define_from_variant("LIBPRESSIO_HAS_LSCOMP", "lscomp"),
-            self.define_from_variant("LIBPRESSIO_HAS_SZGPU", "szgpu"),
+            self.define_from_variant("LIBPRESSIO_HAS_SZGPU", "huang-sc26"),
             self.define_from_variant("BUILD_DOCS", "docs"),
             self.define_from_variant("LIBPRESSIO_HAS_CUSZP", "cuszp"),
             self.define_from_variant("LIBPRESSIO_INSTALL_DOCS", "docs"),
