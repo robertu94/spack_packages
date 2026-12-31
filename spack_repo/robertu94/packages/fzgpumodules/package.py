@@ -4,7 +4,8 @@
 
 from spack_repo.builtin.build_systems.cmake import CMakePackage
 from spack_repo.builtin.build_systems.cuda import CudaPackage
-from spack.package import *
+
+from spack.package import conflicts, depends_on, license, maintainers, variant, version
 
 
 class Fzgpumodules(CMakePackage, CudaPackage):
@@ -47,9 +48,6 @@ class Fzgpumodules(CMakePackage, CudaPackage):
             self.define("BUILD_CLI", False),
             self.define("BUILD_EXAMPLES", False),
             self.define("FZGMOD_BACKEND", "CUDA"),
-            self.define(
-                "CMAKE_CUDA_ARCHITECTURES",
-                self.spec.variants["cuda_arch"].value,
-            ),
+            self.define("CMAKE_CUDA_ARCHITECTURES", self.spec.variants["cuda_arch"].value),
         ]
         return args
