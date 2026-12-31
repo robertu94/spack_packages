@@ -189,6 +189,9 @@ class Libpressio(CMakePackage, CudaPackage):
     variant("llvm", description="add support for llvm", default=False)
     variant("cuszp", description="add support for cuszp", default=False)
     variant(
+        "fzgpumodules", description="add support for fzgpumodules", default=False, when="@1.0.7:"
+    )
+    variant(
         "pybind", default=False, description="build support for pybind metrics", when="@0.96.0:"
     )
     variant(
@@ -277,6 +280,13 @@ class Libpressio(CMakePackage, CudaPackage):
     depends_on("py-numpy", when="+python", type=("build", "link", "run", "test"))
     depends_on("dlpack@1.0:", when="@1.0.6:+python", type=("build", "link", "run"))
     depends_on("swig@3.12:", when="+python", type="build")
+    # Bundled numpy.i calls the two-argument SWIG_Python_AppendOutput API.
+    # SWIG 4.3 adds a required third argument; newer bindings remove numpy.i.
+    conflicts(
+        "^swig@4.3:",
+        when="@0.57.0:1.0.6+python",
+        msg="Legacy numpy.i Python bindings require SWIG older than 4.3",
+    )
     depends_on("sz@2.1.8.1:", when="@0.55.2:+sz")
     depends_on("sz@2.1.11.1:", when="@0.55.3:+sz")
     depends_on("sz@2.1.12:", when="@0.69.0:+sz")
@@ -327,11 +337,16 @@ class Libpressio(CMakePackage, CudaPackage):
         when="@0.57.0:+remote",
         msg="JSON support required for remote after version 0.57.0",
     )
-    for cuda_compressor in ["cusz", "mgard", "zfp", "ndzip"]:
+    for cuda_compressor in ["cusz", "cuszp", "mgard", "zfp", "ndzip", "fzgpumodules"]:
         conflicts(
             f"~cuda+{cuda_compressor} ^ {cuda_compressor}+cuda",
             msg="compiling a CUDA compressor without a CUDA support makes no sense",
         )
+        for arch in CudaPackage.cuda_arch_values:
+            depends_on(
+                f"{cuda_compressor} cuda_arch={arch}",
+                when=f"+cuda+{cuda_compressor} cuda_arch={arch} ^{cuda_compressor}+cuda",
+            )
 
     conflicts("~cuda+python", when="@1.0.1", msg="there is a problem building python without cuda in this version")
     conflicts("~cuda", when="@1.0.0", msg="there is a problem building without cuda in this version")
@@ -350,6 +365,9 @@ class Libpressio(CMakePackage, CudaPackage):
     depends_on("cusz@0.14.0:", when="@1.0.0:+cusz")
 
     depends_on("cuszp@2.0.1:", when="+cuszp")
+    depends_on("fzgpumodules@2.0.1: +cuda", when="+fzgpumodules")
+    depends_on("swig@4.2:", when="+fzgpumodules+python", type="build")
+    depends_on("py-numcodecs@0.16:", when="+fzgpumodules+python", type="run")
 
     depends_on("eccodes+shared", when="+grib+shared")
     depends_on("faz", when="+faz")
@@ -425,6 +443,7 @@ class Libpressio(CMakePackage, CudaPackage):
             self.define_from_variant("LIBPRESSIO_HAS_FSZ", "fsz"),
             self.define_from_variant("BUILD_DOCS", "docs"),
             self.define_from_variant("LIBPRESSIO_HAS_CUSZP", "cuszp"),
+            self.define_from_variant("LIBPRESSIO_HAS_FZGPUMODULES", "fzgpumodules"),
             self.define_from_variant("LIBPRESSIO_INSTALL_DOCS", "docs"),
             self.define_from_variant("BUILD_PYTHON_WRAPPER", "python"),
             self.define("LIBPRESSIO_HAS_MPI4PY", self.spec.satisfies("+python +mpi")),
@@ -445,6 +464,7 @@ class Libpressio(CMakePackage, CudaPackage):
         # libpressio needs to know where to install the python libraries
         if self.spec.satisfies("+python"):
             args.append(f"-DLIBPRESSIO_PYTHON_SITELIB={python_platlib}")
+            args.append(self.define("Python3_EXECUTABLE", self.spec["python"].command.path))
         # help ensure that libpressio finds the correct HDF5 package
         if self.spec.satisfies("+hdf5"):
             args.append("-DHDF5_ROOT=" + self.spec["hdf5"].prefix)
